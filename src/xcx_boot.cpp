@@ -29,6 +29,7 @@
 #include "nxrt/config.h"
 #include "nxrt/diag.h"
 #include "nxrt/monolith/frame.h"
+#include "xcx_fov.h"
 #include "xcx_picture.h"
 #include "nxrt/monolith/jpeg.h"
 #include "nxrt/monolith/textures.h"
@@ -2864,6 +2865,7 @@ int main(int argc, char **argv) {
     nxrt::monolith::frame::install(main_base, {.frame_wait = 0xa9ff80, .gpu_load = 0xa98ad8, .job_wait = {0xace3f0, 0xace6c0}, .wait_pass = 0xaa002c});   // low latency, dynamic resolution, waiting threads
     xcx::picture::install(main_base);   // view distance, depth of field, motion blur
     xcx::shadows::install(main_base);   // shadow resolution
+    xcx::fov::install(main_base);
     xcx::graphics_config::install(main_base);   // the settings menu's "Advanced" page
     nxrt::monolith::textures::install(main_base, "xcx", {.budget = 0x9a8b14, .room = 0x9a9034});   // full-size textures sooner
     nxrt::monolith::jpeg::install();   // JPEG pictures of the menus, on the host

@@ -61,3 +61,7 @@ entryhook 71009a9034   # is there room for another read
 # the game's graphics settings (src/xcx_graphics_config.h)
 inline 710099ec50      # the file was read
 inline 71009a0310      # a view, every frame
+
+# field of view (src/xcx_fov.h)
+inline 71000a3e6c
+inline 71000a40bc

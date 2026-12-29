@@ -4,6 +4,7 @@
 #include "xcxns2_game.h"
 #include "nxrt/monolith/archives.h"
 #include "nxrt/monolith/picture.h"
+#include "../xcx_fov.h"
 #include "../xcx_shadows.h"
 #include "nxrt/services.h"
 
@@ -65,9 +66,9 @@ void title_defaults(services::TitleProfile& p) {
 
 const play::GameDefaults& play_defaults() {
     static constexpr monolith::picture::Rows picture = monolith::picture::rows("xcx");
-    static constexpr play::GameChoice choices[] = {picture.choices[0], xcx::shadows::kRow};
+    static constexpr play::GameChoice choices[] = {picture.choices[0], xcx::shadows::kRow, xcx::fov::kRow};
     static const play::GameDefaults defaults = {.toggles = picture.toggles, .toggle_count = 3,    // no outlines in this game
-                                                .choices = choices, .choice_count = 2};
+                                                .choices = choices, .choice_count = 3};
     return defaults;
 }
 

@@ -29,6 +29,7 @@ program: no emulator. [Meridian](https://github.com/DuIslingr/Meridian) takes th
 - **[Picture](#settings)** - resolutions up to 4K, upscalers (DLSS, FSR 4, FSR 3.1), 16x anisotropic filtering, HDR, vsync and frame limits.
 - **Sharper shadows** - up to 3x the original size.
 - **Longer view distance** - characters, enemies and scenery keep their detail up to several times farther away.
+- **[Field of view](#settings)** - up to 1.75x as wide while you play; cutscenes keep their own view.
 - **Effects you can switch off** - depth of field and motion blur.
 - **The game's own graphics settings** - a page "Advanced" lists what the game reads from its graphics file, 89 of them changeable, and applies changes while you play.
 - **[Controls](#controls)** - keyboard, mouse and controllers, your own bindings, gyro and rumble.
@@ -50,7 +51,7 @@ Fixed on the way:
 | Playing | Runs at a steady 60 fps, with a few short stutters. The pictures in saves were too dark; the fix is in, but not yet confirmed in play. |
 | AMD graphics cards | Tested on a Radeon RX 7900 with Mesa's driver. |
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
-| Shadows, "Advanced" page | New: built and checked, not yet tried in play. |
+| Field of view, shadows, "Advanced" page | New: built and checked, not yet tried in play. |
 | Ready-made downloads | None, and there will be none: a finished build contains the game's program in translated form. |
 
 ## What you need
@@ -106,6 +107,7 @@ restart is needed.
 | Frame limit | Automatic (60 fps), or a limit of your own; this game stays at 60 |
 | Shadow resolution | the original, or up to 3x. More memory, also on the graphics card: little, as this game's shadow maps are small. From the next start on |
 | View and detail distance | the original, or longer by a factor. Costs graphics card and processor time |
+| Field of view | the original, or 1.1x to 1.75x as wide. Characters get smaller, and more is drawn |
 | Effects | depth of field, motion blur: on or off |
 | HDR | off, on or automatic, with the brightness of your screen |
 | Advanced | the game's own graphics settings, by group, with a search. They are kept in `run/graphics_config/changes.txt`, which you can also edit while the game runs |
