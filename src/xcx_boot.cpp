@@ -87,12 +87,14 @@ void xc2_audio301_install();   // x2_audio301.cpp: nn::audio OutputStream -> the
 // The lifted modules live in the player's exe, not in this DLL: see xc2_modules.h.
 extern const NxModule nxmod_main, nxmod_sdk, nxmod_subsdk0, nxmod_rtld;
 extern const uint32_t nxmod_main_abi, nxmod_sdk_abi, nxmod_subsdk0_abi, nxmod_rtld_abi;
+extern const char nxmod_main_build_id[], nxmod_sdk_build_id[], nxmod_subsdk0_build_id[], nxmod_rtld_build_id[];
 #ifdef XC2_MODULES_7
 // The retail 3.0.1 ExeFS carries three more modules (HANDOVER 89): subsdk1 (42 MB, mostly a 34 MB data segment), subsdk2
 // (18 MB rodata) and subsdk3. They are linked only when the build passes -Defines XC2_MODULES_7, so the dev/playable exe
 // (4 modules) keeps building from the same source.
 extern const NxModule nxmod_subsdk1, nxmod_subsdk2, nxmod_subsdk3;
 extern const uint32_t nxmod_subsdk1_abi, nxmod_subsdk2_abi, nxmod_subsdk3_abi;
+extern const char nxmod_subsdk1_build_id[], nxmod_subsdk2_build_id[], nxmod_subsdk3_build_id[];
 #endif
 #endif  // XC2_RT_DLL
 }
@@ -128,20 +130,20 @@ static ModuleTable module_table() { return ModuleTable{g_modules, g_module_count
 // The console loader's order: rtld first (it is the entry), then main, the subsdks, sdk.
 #ifdef XC2_MODULES_7
 const ModEntry kModules[] = {
-    {"rtld", &nxmod_rtld, &nxmod_rtld_abi},
-    {"main", &nxmod_main, &nxmod_main_abi},
-    {"subsdk0", &nxmod_subsdk0, &nxmod_subsdk0_abi},
-    {"subsdk1", &nxmod_subsdk1, &nxmod_subsdk1_abi},
-    {"subsdk2", &nxmod_subsdk2, &nxmod_subsdk2_abi},
-    {"subsdk3", &nxmod_subsdk3, &nxmod_subsdk3_abi},
-    {"sdk", &nxmod_sdk, &nxmod_sdk_abi},
+    {"rtld", &nxmod_rtld, &nxmod_rtld_abi, nxmod_rtld_build_id},
+    {"main", &nxmod_main, &nxmod_main_abi, nxmod_main_build_id},
+    {"subsdk0", &nxmod_subsdk0, &nxmod_subsdk0_abi, nxmod_subsdk0_build_id},
+    {"subsdk1", &nxmod_subsdk1, &nxmod_subsdk1_abi, nxmod_subsdk1_build_id},
+    {"subsdk2", &nxmod_subsdk2, &nxmod_subsdk2_abi, nxmod_subsdk2_build_id},
+    {"subsdk3", &nxmod_subsdk3, &nxmod_subsdk3_abi, nxmod_subsdk3_build_id},
+    {"sdk", &nxmod_sdk, &nxmod_sdk_abi, nxmod_sdk_build_id},
 };
 #else
 const ModEntry kModules[] = {
-    {"rtld", &nxmod_rtld, &nxmod_rtld_abi},
-    {"main", &nxmod_main, &nxmod_main_abi},
-    {"subsdk0", &nxmod_subsdk0, &nxmod_subsdk0_abi},
-    {"sdk", &nxmod_sdk, &nxmod_sdk_abi},
+    {"rtld", &nxmod_rtld, &nxmod_rtld_abi, nxmod_rtld_build_id},
+    {"main", &nxmod_main, &nxmod_main_abi, nxmod_main_build_id},
+    {"subsdk0", &nxmod_subsdk0, &nxmod_subsdk0_abi, nxmod_subsdk0_build_id},
+    {"sdk", &nxmod_sdk, &nxmod_sdk_abi, nxmod_sdk_build_id},
 };
 #endif
 static ModuleTable module_table() { return ModuleTable{kModules, int(sizeof(kModules) / sizeof(kModules[0]))}; }
@@ -207,6 +209,8 @@ public:
 
 private:
     static bool down(int vk) { return (::GetAsyncKeyState(vk) & 0x8000) != 0; }
+    // A key of the built-in layout: not when the player gave it a binding of its own.
+    static bool play_key(int vk) { return down(vk) && !nxrt::play::key_is_bound(vk); }
     // A hotkey is polled once per presented frame, so a quick tap can fall between two polls (20-30 fps in the port). The low
     // bit is set when the key went down since the previous call and is cleared by it, which catches that tap.
     static bool tapped(int vk) { return (::GetAsyncKeyState(vk) & 0x0001) != 0; }
@@ -287,27 +291,36 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
     }
     if (focused && !menu_blocked) {
         // left stick: WASD or the arrow keys; right stick (camera): IJKL
-        if (down('W') || down(VK_UP)) ky += 32767;
-        if (down('S') || down(VK_DOWN)) ky -= 32767;
-        if (down('D') || down(VK_RIGHT)) kx += 32767;
-        if (down('A') || down(VK_LEFT)) kx -= 32767;
-        if (down('I')) kly += 32767;
-        if (down('K')) kly -= 32767;
-        if (down('L')) klx += 32767;
-        if (down('J')) klx -= 32767;
+        if (play_key('W') || play_key(VK_UP)) ky += 32767;
+        if (play_key('S') || play_key(VK_DOWN)) ky -= 32767;
+        if (play_key('D') || play_key(VK_RIGHT)) kx += 32767;
+        if (play_key('A') || play_key(VK_LEFT)) kx -= 32767;
+        if (play_key('I')) kly += 32767;
+        if (play_key('K')) kly -= 32767;
+        if (play_key('L')) klx += 32767;
+        if (play_key('J')) klx -= 32767;
         // face buttons and shoulders: Space/Enter = A, Backspace/Esc = B, U = X, O = Y, Q/E = L/R, 1/2 = ZL/ZR
-        if (down(VK_SPACE) || (down(VK_RETURN) && !down(VK_MENU))) kb |= btn(kBtnA);   // Alt+Enter is the full screen key
-        if (down(VK_BACK)) kb |= btn(kBtnB);   // Esc stays free for the settings menu (overlay_key)
-        if (down('U')) kb |= btn(kBtnX);
-        if (down('O')) kb |= btn(kBtnY);
-        if (down('Q')) kb |= btn(kBtnL);
-        if (down('E')) kb |= btn(kBtnR);
-        if (down('1')) kb |= btn(kBtnZL);
-        if (down('2')) kb |= btn(kBtnZR);
-        if (down(VK_TAB) || down(VK_OEM_PLUS)) kb |= btn(kBtnPlus);
-        if (down(VK_OEM_MINUS)) kb |= btn(kBtnMinus);
-        if (down(VK_SHIFT)) kb |= btn(kBtnStickL);
-        if (down(VK_CONTROL)) kb |= btn(kBtnStickR);
+        if (play_key(VK_SPACE) || (play_key(VK_RETURN) && !down(VK_MENU))) kb |= btn(kBtnA);   // Alt+Enter is the full screen key
+        if (play_key(VK_BACK)) kb |= btn(kBtnB);   // Esc stays free for the settings menu (overlay_key)
+        if (play_key('U')) kb |= btn(kBtnX);
+        if (play_key('O')) kb |= btn(kBtnY);
+        if (play_key('Q')) kb |= btn(kBtnL);
+        if (play_key('E')) kb |= btn(kBtnR);
+        if (play_key('1')) kb |= btn(kBtnZL);
+        if (play_key('2')) kb |= btn(kBtnZR);
+        if (play_key(VK_TAB) || play_key(VK_OEM_PLUS)) kb |= btn(kBtnPlus);
+        if (play_key(VK_OEM_MINUS)) kb |= btn(kBtnMinus);
+        if (play_key(VK_SHIFT)) kb |= btn(kBtnStickL);
+        if (play_key(VK_CONTROL)) kb |= btn(kBtnStickR);
+        // the player's own bindings ([bindings.*])
+        uint64_t bound = 0;
+        float lx = 0, ly = 0, rx = 0, ry = 0;
+        if (nxrt::play::binding_output(nxrt::FrameLimiter::now_ns(), &bound, &lx, &ly, &rx, &ry)) {
+            kb |= bound;
+            const auto full = [](float v) { return static_cast<int>(std::lround(std::clamp(v, -1.0f, 1.0f) * 32767.0f)); };
+            if (lx != 0 || ly != 0) { kx = full(lx); ky = full(ly); }
+            if (rx != 0 || ry != 0) { klx = full(rx); kly = full(ry); }
+        }
     }
     // The mouse: pointing at an entry of a menu selects it and a left click confirms that entry; where the game has no entries on screen a
     // left click is A. Right click = B, the wheel = one step up or down. (The buttons are read here, the pointer below, after the pads.)
@@ -318,7 +331,7 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
         static nxrt::input::WheelSteps wheel;
         const bool ours = focused && !menu_blocked;
         const uint64_t ms = ::GetTickCount64();
-        const unsigned held = clicks.poll(ours, (down(VK_LBUTTON) ? 1u : 0u) | (down(VK_RBUTTON) ? 2u : 0u), ms);
+        const unsigned held = clicks.poll(ours, (play_key(VK_LBUTTON) ? 1u : 0u) | (play_key(VK_RBUTTON) ? 2u : 0u), ms);
         mouse_held = held;
         const float notches = nxrt::play::take_external_wheel();
         if (ours) wheel.add(notches);
@@ -422,6 +435,8 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
     uint64_t pb = 0;
     uint32_t raw_buttons = 0;   // the SDL button mask as the pads report it (XC2_PAD_DEBUG)
     uint32_t raw_unmapped = 0;  // the device's own mask, before SDL's gamepad mapping
+    bool have_motion = false;
+    SixAxisSample motion;
     if (nxrt::input::gamepad_count()) {
         // SDL hands a pad that went away and came back a NEW instance id (a power-save drop, a Bluetooth hiccup, the
         // window losing the foreground and getting it again: the log shows "gamepad 3 added ... removed ... gamepad 4
@@ -436,56 +451,12 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
         for (size_t i = 0; i < n; ++i) {
             nxrt::platform::GamepadRaw raw;
             if (!nxrt::platform::gamepad_poll(list[i].id, &raw)) continue;
-            // SDL's gamepad mapping can report axes but no buttons at all (a synthetic pad, or a device it has no mapping for):
-            // then the unmapped mask is the only thing left, so fall back to it (HANDOVER 86.11). The bit positions differ:
-            // SDL's gamepad order has BACK 4 / START 6 / LB 9 / RB 10 / L3 7 / R3 8, a device's own order is the HID one
-            // (LB 4 / RB 5 / BACK 6 / START 7 / L3 8 / R3 9), so the fallback maps by that.
-            const uint32_t m = raw.buttons;
-            const bool raw_mode = (m == 0 && raw.raw_buttons != 0);
-            raw_buttons |= raw_mode ? raw.raw_buttons : m;
+            // SDL's gamepad mapping can report axes but no buttons at all (a synthetic pad, or a device it has no mapping for): then the unmapped
+            // mask is used. Label or position, the trigger's threshold and [padmap] are the settings page's.
+            raw_buttons |= raw.buttons ? raw.buttons : raw.raw_buttons;
             raw_unmapped |= raw.raw_buttons;
-            auto has = [&](int bit) { return (m >> bit) & 1u; };
-            auto hasr = [&](int bit) { return (raw.raw_buttons >> bit) & 1u; };
-            auto map_face = [&](bool south, bool east, bool west, bool north) {
-                if (pcfg.label_abxy) {
-                    if (south) pb |= btn(kBtnA);
-                    if (east)  pb |= btn(kBtnB);
-                    if (west)  pb |= btn(kBtnX);
-                    if (north) pb |= btn(kBtnY);
-                } else {
-                    if (east)  pb |= btn(kBtnA);
-                    if (south) pb |= btn(kBtnB);
-                    if (north) pb |= btn(kBtnX);
-                    if (west)  pb |= btn(kBtnY);
-                }
-            };
-            if (raw_mode) {
-                map_face(hasr(0), hasr(1), hasr(2), hasr(3));
-                if (hasr(4)) pb |= btn(kBtnL);
-                if (hasr(5)) pb |= btn(kBtnR);
-                if (hasr(6)) pb |= btn(kBtnMinus);
-                if (hasr(7)) pb |= btn(kBtnPlus);
-                if (hasr(8)) pb |= btn(kBtnStickL);
-                if (hasr(9)) pb |= btn(kBtnStickR);
-                if (hasr(11)) pb |= btn(kBtnUp);
-                if (hasr(12)) pb |= btn(kBtnDown);
-                if (hasr(13)) pb |= btn(kBtnLeft);
-                if (hasr(14)) pb |= btn(kBtnRight);
-            } else {
-                map_face(has(0), has(1), has(2), has(3));
-                if (has(9)) pb |= btn(kBtnL);
-                if (has(10)) pb |= btn(kBtnR);
-                if (has(6)) pb |= btn(kBtnPlus);
-                if (has(4)) pb |= btn(kBtnMinus);
-                if (has(7)) pb |= btn(kBtnStickL);
-                if (has(8)) pb |= btn(kBtnStickR);
-                if (has(11)) pb |= btn(kBtnUp);
-                if (has(12)) pb |= btn(kBtnDown);
-                if (has(13)) pb |= btn(kBtnLeft);
-                if (has(14)) pb |= btn(kBtnRight);
-            }
-            if (raw.axes[4] > 8000) pb |= btn(kBtnZL);
-            if (raw.axes[5] > 8000) pb |= btn(kBtnZR);
+            pb |= nxrt::play::live_pad_buttons(raw);
+            if (!have_motion) have_motion = nxrt::play::live_pad_motion(list[i].id, &motion);
             // sticks: keep the largest deflection any pad reports, so a second (silent) pad cannot zero a real one
             if (raw.axes[0] * raw.axes[0] > px * px) px = raw.axes[0];
             { const int v = -raw.axes[1]; if (v * v > py * py) py = v; }   // SDL y is down-positive, hid y is up-positive
@@ -581,6 +552,7 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
     if (b_all) nxrt::fast_start::end("a button was pressed");
     const uint64_t menu_mask = nxrt::play::note_external_pad(b_all, sx, sy, rx, ry);
     if (menu_blocked) return;
+    if (have_motion) out.npad[0].six_axis = out.npad[9].six_axis = motion;
     const uint64_t b = b_all & ~menu_mask;
     if (!b && !sx && !sy && !rx && !ry) return;
     // player 1 and the handheld entry the service also fills (XC2 asks for both)
@@ -2838,6 +2810,12 @@ int main(int argc, char **argv) {
         if (!m) die("cannot load %s: %s", path.c_str(), err.c_str());
         if (m->base() != g.nx->base) die("module %s mapped at 0x%llx, lifted for 0x%llx", g.file,
                                          static_cast<unsigned long long>(m->base()), static_cast<unsigned long long>(g.nx->base));
+        // Translated code holds the addresses of one version's data: another update of the game would run on data that has moved.
+        if (const std::string other = nxrt::nxmodule_other_build(*m, *g.nx, g.build_id); !other.empty()) {
+            if (!nxrt::config_get_bool("boot", "any_build", false))
+                die("%s in %s is from another version of the game than this port was made from (%s). Use the version README.md names.", g.file, exefs.c_str(), other.c_str());
+            NXLOG_W("boot", "%s is from another version of the game (%s); going on because of [boot] any_build", g.file, other.c_str());
+        }
         const nxrt::RegResult r = nxrt::nxmodule_register(m, g.nx, *g.abi);
         if (!r.ok()) die("lifted module %s refused: %s", g.file, r.message.c_str());
         NXLOG_I("boot", "module %s at 0x%llx", g.file, static_cast<unsigned long long>(m->base()));
@@ -3272,7 +3250,7 @@ int main(int argc, char **argv) {
     }
 
     // 4. the guest main thread (main.npdm: 1 MiB, priority 44, core 0)
-    const uint64_t stack = static_cast<uint64_t>(nxrt::config_get_int("boot", "main_stack_kb", 1024)) << 10;
+    const uint64_t stack = nxrt::kernel::main_stack_size();   // [boot] main_stack_kb, else what the title asks for
     const uint32_t h = nxrt::kernel::main_thread_adopt(stack, "main");
     if (!h) die("cannot create the main thread");
     Ctx *ctx = nxrt::kernel::current_ctx();
