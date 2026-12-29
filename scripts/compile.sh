@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export INC=${MERIDIAN_DIR:-$PWD/meridian}/recomp/include
 if [ -z "${CXXC:-}" ]; then command -v ccache >/dev/null && CXXC="ccache clang++" || CXXC=clang++; fi
 export CXXC
-J=${JOBS:-$(($(nproc) - 1))}
+J=${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}
 if [ -z "${JOBS:-}" ]; then      # with little memory: fewer at a time
   G=$(awk '/^MemTotal:/{print int($2/1048576)}' /proc/meminfo)
   if [ "$G" -lt 20 ]; then C=$((G * 2 / 5)); [ "$C" -lt 2 ] && C=2; [ "$J" -gt "$C" ] && J=$C; fi
@@ -18,7 +18,7 @@ ARCHF=
   ! grep -qw "${f%:*}" /proc/cpuinfo || ARCHF="$ARCHF -m${f#*:}"
 done
 export ARCHF
-SIG="O2 inline-indirect no-finite-loops$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
+SIG="$CXXC $(${CXXC#ccache } --version | head -1) O2 inline-indirect no-finite-loops$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
 [ "$(cat build/obj/.flags 2>/dev/null)" = "$SIG" ] || rm -f build/obj/*/*.o
 : > build/obj/todo.txt
 for m in $MODULES; do

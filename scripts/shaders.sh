@@ -9,7 +9,7 @@ C=${SHADER_CONVERTER:-$M/tools/shader-converter/bin/spirv_harness}
 mkdir -p build/boot run/shader_cache
 [ "$C" -ef build/boot/spirv_harness ] || cp -f "$C" build/boot/spirv_harness      # the game uses it too, for shaders it makes while running
 # Again when the converter, the program or the add-ons changed.
-SIG="$("$C" --version) $(md5sum < dump/exefs/main | cut -c1-12) $({ ls dump/dlc 2>/dev/null || true; } | md5sum | cut -c1-12)"
-[ "$(cat run/shader_cache/made_from.txt 2>/dev/null)" != "$SIG" ] || { echo "up to date"; exit 0; }
+SIG="$("$C" --version) $(md5sum < dump/exefs/main | cut -c1-12) $({ find -L dump/dlc -type f -printf '%P %s %T@\n' 2>/dev/null || true; } | LC_ALL=C sort | md5sum | cut -c1-12)"
+[ "$(cat run/shader_cache/made_from.txt 2>/dev/null)" != "$SIG" ] || [ -z "$(ls -A run/shader_cache/spirv 2>/dev/null)" ] || { echo "up to date"; exit 0; }
 "${NX_PYTHON:-python3}" -B "$M/addons/monolith/tools/shaders_from_dump.py" --dump dump --cache run/shader_cache/spirv --converter "$C" ${JOBS:+--jobs "$JOBS"}
 echo "$SIG" > run/shader_cache/made_from.txt
