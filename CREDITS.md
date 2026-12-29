@@ -6,7 +6,7 @@ This repository starts with a single commit. What it is made from has a history 
 |---|---|---|
 | [leitoga/XCX-PC-PORT](https://github.com/leitoga/XCX-PC-PORT) | GPL-3.0 | the port this began as, at f5bf9590a0: `src/`, `sites/`, `lift/`, the settings files |
 | [weile10000/xc2-ns2-recomp](https://github.com/weile10000/xc2-ns2-recomp) and its contributors | GPL-3.0-or-later | what `src/xcx_boot.cpp` and the hook places of `sdk` come from |
-| [DuIslingr/XCX-PC-PORT](https://github.com/DuIslingr/XCX-PC-PORT) | GPL-3.0 | the fork in which it was moved to Meridian, at 449b9f5b04 |
+| DuIslingr/XCX-PC-PORT (no longer online) | GPL-3.0 | the fork in which it was moved to Meridian, at 449b9f5b04 |
 | [jmars125/xcx-recomp](https://github.com/jmars125/xcx-recomp) | MIT | `src/xcx_render_job.h` and the six `patch` lines of `sites/sites-main.txt` |
 | [MaxLastBreath/nx-optimizer](https://github.com/MaxLastBreath/nx-optimizer) | CC BY-NC 2.0: facts and ideas, no code | the idea of a field of view setting; which parts of the Switch 1 version its mod changes for other frame rates |
 | [theboy181/switch-ptchtxt-mods](https://github.com/theboy181/switch-ptchtxt-mods) | no licence given: facts and ideas, no code | the idea of a 21:9 setting that leaves the menus their shape |
