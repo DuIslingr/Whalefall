@@ -1,0 +1,63 @@
+# XCX 2.0.0 (Switch 2 Edition) main. Until this list existed the module had no hook places: none of the hooks src/xcx_boot.cpp adds inside
+# main ran. Those with addresses of another game must stay without a place here.
+#
+# The render job's worker (0x710027d1c0) said "done" first and cleared its wake-up event and its counters after. The game's thread waits for
+# "done" only: when it gave the next job in between, the worker wiped that job's wake-up and its counters, and both threads then waited for
+# ever, on the black screen of the start. Same instructions, with "done" last. The order is that of jmars125/xcx-recomp (MIT, see
+# THIRD_PARTY_NOTICES.md).
+patch 710027d228 b8f71328 aa1403e0   # mov x0, x20       (was: ldclral w23, w8, [x25])
+patch 710027d22c aa1403e0 2a1f03e1   # mov w1, wzr
+patch 710027d230 2a1f03e1 941bf83b   # bl 0x710097b31c   clear the event
+patch 710027d254 b9025268 b9024e7f   # str wzr, [x19, #0x24c]
+patch 710027d258 b9024e7f b9025268   # str w8, [x19, #0x250]
+patch 710027d25c 941bf830 b8f71328   # ldclral w23, w8, [x25]   "done"
+#
+# The render job, its command lists and the frame's switch of lists (src/xcx_render_job.h)
+entryhook 710027cf28   # the job
+entryhook 71002ae920   # a command list is opened
+entryhook 71002aea40   #   "   closed
+entryhook 71002aef40   # the lists of the frame before are handed to the render thread
+entryhook 71002ad3c0   # a graphics resource is let go
+entryhook 7100296140   # the map objects' step of a frame
+
+# zlib's inner loop, on the host (nxrt/zlib_fast.h)
+entryhook 7100b6ac00
+
+# the picture in a save (src/xcx_save_picture.h)
+inline 71009fb5c8      # about to be drawn
+entryhook 7100a6c380   #   "   read by the game
+
+# the main loop (nxrt/monolith/frame.h)
+entryhook 7100a9ff80   # the frame wait
+entryhook 7100a98ad8   # "GPU load in percent", for the dynamic resolution
+inline 7100ace3f0      # waiting for the job system
+inline 7100ace6c0      #   "
+inline 7100aa002c      # a pass of the frame wait
+
+# view distance, depth of field, motion blur (src/xcx_picture.h)
+inline 71009d2924
+inline 7100a2cfe8
+inline 7100a2de9c
+inline 71009d1574
+inline 71009d3384
+inline 7100a2ccf0
+inline 71009d1598
+inline 71009d33a8
+inline 7100a2cd14
+inline 7100a00f84
+inline 71009ed5d8
+inline 7100a00fa0
+
+# shadow resolution (src/xcx_shadows.h)
+inline 71009fe878
+inline 7100a0fc4c
+inline 7100a0fcc0
+inline 7100a0fd38
+
+# the texture streamer's limits (nxrt/monolith/textures.h)
+entryhook 71009a8b14   # may another texture begin
+entryhook 71009a9034   # is there room for another read
+
+# the game's graphics settings (src/xcx_graphics_config.h)
+inline 710099ec50      # the file was read
+inline 71009a0310      # a view, every frame

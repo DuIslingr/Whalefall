@@ -1,0 +1,13 @@
+# Your copy of the game and everything made from it: never commit these
+/dump
+/build
+/run
+*.nup
+*.nsp
+*.xci
+*.spv
+
+/meridian
+/.venv
+__pycache__/
+*.log
