@@ -29,6 +29,7 @@
 #include "nxrt/config.h"
 #include "nxrt/diag.h"
 #include "nxrt/monolith/frame.h"
+#include "nxrt/monolith/regions.h"
 #include "xcx_fov.h"
 #include "xcx_wide.h"
 #include "xcx_frame_rate.h"
@@ -2534,6 +2535,8 @@ int main(int argc, char **argv) {
     if (!nxrt::config_has("latency", "pace")) nxrt::config_set("latency", "pace", "present");
     // What the settings menu shows until the player chooses. The game itself draws 1920x1080 for a 4K display, which is this step.
     if (!nxrt::config_has("upscale", "render_quality")) nxrt::config_set("upscale", "render_quality", "performance");
+    // things that fade close to the camera and far away by leaving out dots: one dot is one pixel of the picture, not one of the console's. Before anything reads shaders.
+    if (!nxrt::config_has("nvn", "dither_per_pixel")) nxrt::config_set("nvn", "dither_per_pixel", "true");
     nxrt::play::load();
     const nxrt::play::DisplayConfig play_disp = nxrt::play::display();
     // ---- graphics: window (default) or headless; the NVN back end replays the game's command lists on Vulkan ----
@@ -2866,6 +2869,7 @@ int main(int argc, char **argv) {
 
     // This port's own hooks. The block below is XC2's and is not compiled.
     xcx::render_job::install(main_base);   // start-up: the render job against the switch of its lists
+    nxrt::monolith::regions::install(main_base, {{0xad7308, 8}, {0xad77d4, 9}});   // the file threads share memory regions: crashes at start
     nxrt::monolith::frame::install(main_base, {.frame_wait = 0xa9ff80, .gpu_load = 0xa98ad8, .job_wait = {0xace3f0, 0xace6c0}, .wait_pass = 0xaa002c});   // low latency, dynamic resolution, waiting threads
     xcx::picture::install(main_base);   // view distance, depth of field, motion blur
     xcx::shadows::install(main_base);   // shadow resolution
