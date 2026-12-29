@@ -30,6 +30,7 @@
 #include "nxrt/diag.h"
 #include "nxrt/monolith/frame.h"
 #include "xcx_fov.h"
+#include "xcx_frame_rate.h"
 #include "xcx_picture.h"
 #include "nxrt/monolith/jpeg.h"
 #include "nxrt/monolith/textures.h"
@@ -934,6 +935,7 @@ static uint64_t g_vsync_period_base = 0;
 static void wrap_vsync_period(::Ctx *c) {
     const uint64_t from = c->x[30] - g_vsync_period_base;
     g_orig_vsync_period(c);
+    c->v[0].f[0] = xcx::frame_rate::period(c->v[0].f[0]);
     float periods = 0.0f;
     if (from == 0xaa002c) periods = static_cast<float>(*reinterpret_cast<const int32_t *>(c->x[22]));   // the vsync interval, read by the game right after
     else if (from == 0xaa00b0) periods = 2.0f;                                                       // interval 0: the game doubles the period
@@ -2866,6 +2868,7 @@ int main(int argc, char **argv) {
     xcx::picture::install(main_base);   // view distance, depth of field, motion blur
     xcx::shadows::install(main_base);   // shadow resolution
     xcx::fov::install(main_base);
+    xcx::frame_rate::install(main_base);   // 90 and 120 fps
     xcx::graphics_config::install(main_base);   // the settings menu's "Advanced" page
     nxrt::monolith::textures::install(main_base, "xcx", {.budget = 0x9a8b14, .room = 0x9a9034});   // full-size textures sooner
     nxrt::monolith::jpeg::install();   // JPEG pictures of the menus, on the host

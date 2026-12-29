@@ -27,6 +27,7 @@ const game::Info& data_info() {
         g.platform = game::Platform::Switch2;
         g.nvn_api_minor = 30;                  // provisional, as in Xenoblade 2
         g.present_interval_hz = 0;
+        g.max_fps = 120;                       // src/xcx_frame_rate.h
         g.scene_lines = 1080;                  // the game draws 1920x1080 and enlarges it to 3840x2160 itself
         g.frame_gen_hudless_default = true;
         g.exe_name = "xcx_boot";

@@ -27,6 +27,7 @@ program: no emulator. [Meridian](https://github.com/DuIslingr/Meridian) takes th
 ## What it adds
 
 - **[Picture](#settings)** - resolutions up to 4K, upscalers (DLSS, FSR 4, FSR 3.1), 16x anisotropic filtering, HDR, vsync and frame limits.
+- **High frame rates** - 90 and 120 fps, new and not yet tried in play: the game still thinks 30 times a second, and more pictures are drawn in between, so its speed cannot change. If your computer is too slow for them it draws fewer. Cutscenes and films stay at 60. Pick a limit above 60 to use it.
 - **Sharper shadows** - up to 3x the original size.
 - **Longer view distance** - characters, enemies and scenery keep their detail up to several times farther away.
 - **[Field of view](#settings)** - up to 1.75x as wide while you play; cutscenes keep their own view.
@@ -51,7 +52,7 @@ Fixed on the way:
 | Playing | Runs at a steady 60 fps, with a few short stutters. The pictures in saves were too dark; the fix is in, but not yet confirmed in play. |
 | AMD graphics cards | Tested on a Radeon RX 7900 with Mesa's driver. |
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
-| Field of view, shadows, "Advanced" page | New: built and checked, not yet tried in play. |
+| Field of view, shadows, "Advanced" page, rates above 60 | New: built and checked, not yet tried in play. |
 | Ready-made downloads | None, and there will be none: a finished build contains the game's program in translated form. |
 
 ## What you need
@@ -104,7 +105,7 @@ restart is needed.
 | Setting | Choices |
 |---|---|
 | Upscaler | DLSS, FSR 4, FSR 3.1 or off, with quality modes and sharpness. FSR 4 and DLSS need files of their makers: [Meridian's page on upscalers](https://github.com/DuIslingr/Meridian/blob/main/docs/UPSCALERS.md) |
-| Frame limit | Automatic (60 fps), or a limit of your own; this game stays at 60 |
+| Frame limit | Automatic (60 fps), or a limit of your own up to 120 |
 | Shadow resolution | the original, or up to 3x. More memory, also on the graphics card: little, as this game's shadow maps are small. From the next start on |
 | View and detail distance | the original, or longer by a factor. Costs graphics card and processor time |
 | Field of view | the original, or 1.1x to 1.75x as wide. Characters get smaller, and more is drawn |
