@@ -113,3 +113,27 @@ inline 7100a535b0
 inline 7100a5aee0
 inline 7100a6159c
 inline 7100a98908
+
+# a wider picture (src/xcx_wide.h)
+inline 71009995b8      # the renderer's camera
+inline 7100a4b490      # what counts as visible
+inline 7100a7c690      # the UI's cameras, once a frame
+inline 7100a7c958      #   " the one for tilted menus
+inline 7100a6baf0      # masks: the part of the screen
+inline 7100a6bf3c      #   " the way back to the mask
+inline 71009fb73c      # the picture in a save
+inline 7100a59178      # a piece of the UI, by its kind
+inline 7100a5d664
+inline 7100a5f930
+inline 7100a5fbf4
+inline 7100a5fdf8
+inline 7100a6008c
+inline 7100a6022c
+inline 7100a604f0
+inline 7100a606e8
+inline 7100a60950
+inline 7100a60ba4
+inline 7100a60e14
+inline 7100a61088
+inline 7100a63e08
+inline 7100a6c648
