@@ -1,0 +1,22 @@
+# Packs a release when a version is tagged (v1.2.0). It waits as a draft: publish it on GitHub when it is tried.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-22.04      # an old system on purpose: the shader converter then runs on newer ones too
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1      # v7.0.1
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73      # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - run: sudo apt-get update && sudo apt-get install -y clang patch zlib1g-dev
+      - run: meridian/tools/port/package.sh "$GITHUB_REF_NAME" release
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Whalefall $GITHUB_REF_NAME" --generate-notes release/*.tar.xz
+        env:
+          GH_TOKEN: ${{ github.token }}
