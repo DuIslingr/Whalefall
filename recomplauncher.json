@@ -1,0 +1,329 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Whalefall",
+  "repo": "DuIslingr/Whalefall",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your Xenoblade Chronicles X, Switch 2 Edition 2.0.0 (.nup, or a folder with exefs and romfs)",
+      "help": "Updated to the version above.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "nup"
+          ]
+        },
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "nup_build_id": "cecd404955035a51747c746cfa652e10d3ebbbb2"
+      }
+    }
+  ],
+  "prepare": {
+    "program": [
+      "whalefall"
+    ],
+    "args": [
+      "--prepare",
+      "--game={input:game}"
+    ],
+    "label": "Building the game from your copy",
+    "done": [
+      "{data}/build/boot/xcx_boot",
+      "{data}/build/.made_from",
+      "{data}/run/shader_cache/made_from.txt"
+    ],
+    "keeps_copy": true
+  },
+  "start": {
+    "program": [
+      "whalefall"
+    ],
+    "opens": "game"
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/run/nxrt.ini"
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/run/controls.ini"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "resolution",
+      "label": "Output Resolution",
+      "group": "Picture",
+      "help": "The size of the finished picture.",
+      "choices": [
+        {
+          "label": "1280 x 720",
+          "set": {
+            "am/resolution": "1280x720",
+            "gfx/window_width": "1280",
+            "gfx/window_height": "720"
+          }
+        },
+        {
+          "label": "1920 x 1080",
+          "set": {
+            "am/resolution": "1920x1080",
+            "gfx/window_width": "1920",
+            "gfx/window_height": "1080"
+          }
+        },
+        {
+          "label": "2560 x 1440",
+          "set": {
+            "am/resolution": "2560x1440",
+            "gfx/window_width": "2560",
+            "gfx/window_height": "1440"
+          }
+        },
+        {
+          "label": "3840 x 2160",
+          "set": {
+            "am/resolution": "3840x2160",
+            "gfx/window_width": "3840",
+            "gfx/window_height": "2160"
+          }
+        }
+      ],
+      "defaults": {
+        "am/resolution": "3840x2160",
+        "gfx/window_width": "3840",
+        "gfx/window_height": "2160"
+      }
+    },
+    {
+      "id": "quality",
+      "label": "Render Quality",
+      "group": "Picture",
+      "help": "How much of that size the 3D scene is drawn at before upscaling. Lower is faster.",
+      "choices": [
+        {
+          "label": "Native",
+          "set": {
+            "upscale/render_quality": "native"
+          }
+        },
+        {
+          "label": "Quality (67%)",
+          "set": {
+            "upscale/render_quality": "quality"
+          }
+        },
+        {
+          "label": "Balanced (58%)",
+          "set": {
+            "upscale/render_quality": "balanced"
+          }
+        },
+        {
+          "label": "Performance (50%)",
+          "set": {
+            "upscale/render_quality": "performance"
+          }
+        },
+        {
+          "label": "Ultra Performance (33%)",
+          "set": {
+            "upscale/render_quality": "ultra_performance"
+          }
+        },
+        {
+          "label": "As on the console",
+          "set": {
+            "upscale/render_quality": "console"
+          }
+        }
+      ],
+      "defaults": {
+        "upscale/render_quality": "console"
+      }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Picture",
+      "help": "Off can show torn pictures but answers faster.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "gfx/present_mode": "fifo"
+          }
+        },
+        {
+          "label": "Fast",
+          "set": {
+            "gfx/present_mode": "mailbox"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "gfx/present_mode": "immediate"
+          }
+        }
+      ],
+      "defaults": {
+        "gfx/present_mode": "mailbox"
+      }
+    },
+    {
+      "id": "window",
+      "label": "Window",
+      "group": "Picture",
+      "in": "controls",
+      "help": "F11 changes it while you play.",
+      "choices": [
+        {
+          "label": "Borderless",
+          "set": {
+            "display/window_mode": "borderless"
+          }
+        },
+        {
+          "label": "Full Screen",
+          "set": {
+            "display/window_mode": "exclusive"
+          }
+        },
+        {
+          "label": "Window",
+          "set": {
+            "display/window_mode": "windowed"
+          }
+        }
+      ],
+      "defaults": {
+        "display/window_mode": "borderless"
+      }
+    },
+    {
+      "id": "rumble",
+      "label": "Rumble",
+      "group": "Controls",
+      "in": "controls",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "pad/rumble": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "pad/rumble": "0"
+          }
+        }
+      ],
+      "defaults": {
+        "pad/rumble": "1"
+      }
+    },
+    {
+      "id": "gyro",
+      "label": "Motion Controls",
+      "group": "Controls",
+      "in": "controls",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "pad/gyro": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "pad/gyro": "0"
+          }
+        }
+      ],
+      "defaults": {
+        "pad/gyro": "1"
+      }
+    }
+  ],
+  "saves": [
+    "{data}/run/save",
+    "{data}/run/nxrt.ini",
+    "{data}/run/controls.ini"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{data}/game"
+      }
+    ],
+    "saves": [
+      {
+        "path": "{data}/run/save"
+      }
+    ],
+    "backups": [
+      {
+        "path": "{data}/run/save_backups"
+      }
+    ],
+    "mods": [
+      {
+        "path": "{data}/run/mods"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}/run"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "open": "mods"
+    },
+    {
+      "id": "backups",
+      "label": "Open Save Backups",
+      "open": "backups"
+    }
+  ],
+  "exit_codes": {
+    "20": "The game has not been built from your copy yet, or its files are gone. Set it up again on this page."
+  },
+  "system": {
+    "linux": {
+      "graphics": {
+        "vulkan": "1.3"
+      }
+    },
+    "minimum": {
+      "os": "Linux, 64-bit",
+      "ram": "16 GB",
+      "storage": "18 GB, with the game"
+    },
+    "notes": "The game is built on your PC from your own copy, once. For that your system needs clang 17 or later, lld, CMake, Ninja, Python 3 and the development files of a few libraries: the setup names the ones that are missing. Tested on an AMD Radeon RX 7900 with Mesa's driver; NVIDIA and Intel cards are not tested yet."
+  }
+}

@@ -2,12 +2,13 @@
 /dump
 /build
 /run
+/recompdata
 *.nup
 *.nsp
 *.xci
 *.spv
 
-/meridian
 /.venv
 __pycache__/
 *.log
+/release

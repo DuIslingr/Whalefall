@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Whalefall: plays Xenoblade Chronicles X, or builds the port from your own copy first.
+#   ./whalefall                                  plays
+#   ./whalefall --prepare --game=<game.nup>      builds; a folder with exefs/ and romfs/ works too
+cd "$(dirname "$(realpath "$0")")" || exit 1
+[ -f "${MERIDIAN_DIR:-meridian}/tools/port/program.sh" ] || { echo "Meridian is missing: git submodule update --init"; exit 1; }
+. "${MERIDIAN_DIR:-meridian}/tools/port/program.sh"
