@@ -210,7 +210,7 @@ public:
 private:
     static bool down(int vk) { return (::GetAsyncKeyState(vk) & 0x8000) != 0; }
     // A key of the built-in layout: not when the player gave it a binding of its own.
-    static bool play_key(int vk) { return down(vk) && !nxrt::play::key_is_bound(vk); }
+    static bool play_key(int vk) { return nxrt::play::unbound_key_down(vk); }
     // A hotkey is polled once per presented frame, so a quick tap can fall between two polls (20-30 fps in the port). The low
     // bit is set when the key went down since the previous call and is cleared by it, which catches that tap.
     static bool tapped(int vk) { return (::GetAsyncKeyState(vk) & 0x0001) != 0; }
@@ -317,9 +317,8 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
         float lx = 0, ly = 0, rx = 0, ry = 0;
         if (nxrt::play::binding_output(nxrt::FrameLimiter::now_ns(), &bound, &lx, &ly, &rx, &ry)) {
             kb |= bound;
-            const auto full = [](float v) { return static_cast<int>(std::lround(std::clamp(v, -1.0f, 1.0f) * 32767.0f)); };
-            if (lx != 0 || ly != 0) { kx = full(lx); ky = full(ly); }
-            if (rx != 0 || ry != 0) { klx = full(rx); kly = full(ry); }
+            nxrt::add_to_stick(&kx, &ky, lx, ly);
+            nxrt::add_to_stick(&klx, &kly, rx, ry);
         }
     }
     // The mouse: pointing at an entry of a menu selects it and a left click confirms that entry; where the game has no entries on screen a
