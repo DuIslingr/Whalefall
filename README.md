@@ -57,8 +57,8 @@ Fixed on the way:
 | AMD graphics cards | Tested on a Radeon RX 7900 with Mesa's driver. |
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
 | Field of view, ultrawide, shadows, "Advanced" page, rates above 60 | New: built and checked, not yet tried in play. |
-| Downloads | None yet. A release will never hold a finished game, as that contains its program in translated form: it holds the port's own files, and builds the game on your computer from your copy. |
-| [RecompLauncher](#with-recomplauncher) | Prepared, and works from the first release on. Not tried inside the launcher yet. |
+| Downloads | [Releases](https://github.com/DuIslingr/Whalefall/releases), for Linux. A release never holds a finished game, as that contains its program in translated form: it holds the port's own files, and builds the game on your computer from your copy. |
+| [RecompLauncher](#with-recomplauncher) | Prepared for it. Not tried inside the launcher yet. |
 
 ## What you need
 
