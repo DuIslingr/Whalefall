@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 . ./game.sh
 MERIDIAN=${MERIDIAN_DIR:-$PWD/meridian}
-export PYTHONPATH=$MERIDIAN/recomp
+export PYTHONPATH=$MERIDIAN/recomp${PYTHONPATH:+:$PYTHONPATH}
 J=${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}
 if [ -z "${JOBS:-}" ]; then      # with little memory: fewer at a time
   G=$(awk '/^MemTotal:/{print int($2/1048576)}' /proc/meminfo)
@@ -12,7 +12,7 @@ if [ -z "${JOBS:-}" ]; then      # with little memory: fewer at a time
 fi
 # Again when the module, the translator or the module's list of hook places changed: an update brings hooks an old translation lacks.
 TOOL=$(find "$MERIDIAN/recomp/nxrecomp" lift -name '*.py' -print0 | LC_ALL=C sort -z | xargs -0 cat | md5sum | cut -c1-12)
-MISSED=$(find build/boot -maxdepth 1 -name '*_missed.txt' 2>/dev/null | head -n 1)      # functions a run called that no translation had: the program writes them there
+MISSED=$(find build/boot -maxdepth 1 -name '*_missed.txt' 2>/dev/null | head -n 1) || true      # none before the first build. Functions a run called that no translation had: the program writes them there
 for m in ${*:-$MODULES}; do
   case $m in main) b=0x7100000000;; sdk) b=0x7500000000;; subsdk0) b=0x7600000000;; subsdk1) b=0x7640000000;;
              subsdk2) b=0x7680000000;; subsdk3) b=0x76C0000000;; rtld) b=0x7700000000;; *) echo "unknown module $m" >&2; exit 1;; esac

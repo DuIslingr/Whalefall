@@ -10,12 +10,15 @@ cd "$(dirname "$0")"
 export MERIDIAN_DIR=${MERIDIAN_DIR:-$PWD/meridian}
 stop() { echo "ERROR: $*" >&2; exit 1; }
 
-[ -f "$MERIDIAN_DIR/cmake/NxrtGame.cmake" ] || stop "Meridian is missing: see \"Getting started\" in README.md"
-for t in clang++ ld.lld cmake ninja python3; do command -v $t >/dev/null || stop "$t is missing: see \"What you need\" in README.md"; done
+[ -f "$MERIDIAN_DIR/tools/port/needs.sh" ] || stop "Meridian is missing: git submodule update --init"
+CONVERTER=${SHADER_CONVERTER:-$MERIDIAN_DIR/tools/shader-converter/bin/spirv_harness} "$MERIDIAN_DIR/tools/port/needs.sh" || exit 1
+# A release brings what the build would fetch.
+[ ! -d deps ] || export NXRT_DEPS_DIR=$PWD/deps
+[ ! -d python ] || export PYTHONPATH=$PWD/python${PYTHONPATH:+:$PYTHONPATH}
 if [ -z "${NX_PYTHON:-}" ]; then
   if python3 -c 'import capstone, lz4, elftools' 2>/dev/null; then NX_PYTHON=$(command -v python3)
   elif [ -x .venv/bin/python ]; then NX_PYTHON=$PWD/.venv/bin/python
-  else stop "Python packages are missing: python3 -m venv .venv && .venv/bin/pip install -r $MERIDIAN_DIR/recomp/requirements.txt zstandard"; fi
+  else stop "Python packages are missing: python3 -m venv .venv && .venv/bin/pip install -r $MERIDIAN_DIR/recomp/requirements.txt"; fi
 fi
 export NX_PYTHON
 

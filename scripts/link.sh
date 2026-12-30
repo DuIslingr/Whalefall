@@ -10,6 +10,9 @@ OPT=(-DMERIDIAN_DIR="$M" -DNXRT_FFMPEG_SYSTEM=ON -DNXRT_BUILD_TESTS=OFF)
 read -ra MORE <<< "${MERIDIAN_CMAKE_ARGS:-}" || true
 # A hook put into one of the blocks that are switched off (#if 0) would build and never run.
 awk '/^#if 0/{d=1} d&&/^#(endif|else)/{d=0} d&&/::install\(/{print FILENAME": "FNR": this hook is in a block that is not compiled:"$0; bad=1} END{exit bad}' "src/${GAME}_boot.cpp" >&2
+# A build folder that was made in another place does not work any more.
+was=$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' build/meridian/CMakeCache.txt 2>/dev/null) || was=
+[ -z "$was" ] || [ "$was" -ef "$PWD" ] || rm -rf build/meridian
 cmake -S . -B build/meridian -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ "${OPT[@]}" "${MORE[@]}"
 cmake --build build/meridian -j "${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}" --target "${GAME}_boot"
 mkdir -p build/boot
