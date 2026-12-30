@@ -11,6 +11,7 @@
 // Graphics is off in this build ([boot] nvn = 0): the goal is the first SVC / host_import, not a frame.
 //
 //   xc2_boot --exefs DIR [--link host|rtld] [--max-seconds N] [--log FILE]
+#include "nxrt/audio_stream.h"
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -82,7 +83,6 @@
 
 extern "C" {
 void xc2_opus301_install();    // x2_opus301.cpp: hardware Opus -> the sdk's software OpusDecoder (HANDOVER 90)
-void xc2_audio301_install();   // x2_audio301.cpp: nn::audio OutputStream -> the runtime's audio sink (HANDOVER 90)
 #ifndef XC2_RT_DLL
 // The lifted modules live in the player's exe, not in this DLL: see xc2_modules.h.
 extern const NxModule nxmod_main, nxmod_sdk, nxmod_subsdk0, nxmod_rtld;
@@ -2769,9 +2769,7 @@ int main(int argc, char **argv) {
     // The guest rtld relocates the images itself; when we skip it (host link + direct entry) the host's relocation must stay.
     nxrt::config_set("boot", "guest_relinks", (link == "host" && entry_mode == "rtld" && !addr_override) ? "1" : "0");
     nxrt::config_set("process", "program_id", "0x0100E95004038000");
-    // The "Switch 2 Edition" runs the Switch 1 graphics stack (NVN 3.5.0, Maxwell shaders), so its GPU memory
-    // keeps Tegra X1 GOB order: with the Switch 2 order every block-linear texture is scrambled (the 16^3 colour
-    // LUT came out green and turned the whole scene cyan - HANDOVER section 15).
+    // The game asks its device for Switch 1's byte order in textures (device flag 0x10000), and the runtime follows; this says it once more.
     nxrt::config_set("nvn", "gob_switch1", "1");
     // Pacing. The game steps its logic 30 times a second but presents as fast as the host runs (48.9 fps here), so an animated layer
     // (the cloud sea) is sampled at 30 Hz and shown at 48.9 Hz: the cadence never divides, and the eye reads that as judder. The
@@ -3234,7 +3232,7 @@ int main(int argc, char **argv) {
     });
     // XC2_301_OPUS=1: the hardware Opus decoder replaced by the SDK's own software one (x2_opus301.cpp, HANDOVER 90).
     if (std::getenv("XC2_301_OPUS")) xc2_opus301_install();
-    if (std::getenv("XC2_301_AUDIO")) xc2_audio301_install();
+    if (std::getenv("XC2_301_AUDIO")) nxrt::audio::install_output_streams();
 #endif
     nxrt::read_code_ahead();
     // The game reaches NVN only through `nvnBootstrapLoader` (an sdk export): force it to the host NVN shell.

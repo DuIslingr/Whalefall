@@ -18,7 +18,7 @@ ARCHF=
   ! grep -qw "${f%:*}" /proc/cpuinfo || ARCHF="$ARCHF -m${f#*:}"
 done
 export ARCHF
-SIG="$CXXC $(${CXXC#ccache } --version | head -1) O2 inline-indirect no-finite-loops$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
+SIG="$CXXC $(${CXXC#ccache } --version | head -1) O2 inline-indirect no-finite-loops dynamic-denormals$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
 [ "$(cat build/obj/.flags 2>/dev/null)" = "$SIG" ] || rm -f build/obj/*/*.o
 : > build/obj/todo.txt
 for m in $MODULES; do
@@ -31,7 +31,7 @@ done
 echo "$(wc -l < build/obj/todo.txt) files to compile"
 one() {
   set -- $1
-  $CXXC -std=c++20 -O2 -w -fno-exceptions -fno-rtti -fno-stack-protector -fno-strict-aliasing -fno-finite-loops -ffp-contract=off -fno-math-errno \
+  $CXXC -std=c++20 -O2 -w -fno-exceptions -fno-rtti -fno-stack-protector -fno-strict-aliasing -fno-finite-loops -ffp-contract=off -fno-math-errno -fdenormal-fp-math=dynamic \
     -mcx16 -DNX_INLINE_INDIRECT $ARCHF -I "$INC" -I "$(dirname "$1")" -c "$1" -o "$2" 2> "$2.err" || { echo "FAILED: $1"; head -20 "$2.err"; return 255; }
   rm -f "$2.err"
 }
