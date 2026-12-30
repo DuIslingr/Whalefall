@@ -2,8 +2,11 @@
 
 **An unofficial port of Xenoblade Chronicles X: Definitive Edition to Linux, built from your own copy of the game.**
 
+> **Made with [Meridian](https://github.com/DuIslingr/Meridian)**, the base all four ports share: it takes the place of the console's system and graphics.
+> The other ports: [Swordfall](https://github.com/DuIslingr/Swordfall) (Xenoblade Chronicles) · [Skytide](https://github.com/DuIslingr/Skytide) (2) · [Tenfold](https://github.com/DuIslingr/Tenfold) (3).
+
 Whalefall translates the program in your own dump of the Switch 2 Edition into C++, once, on your computer, and builds it into a native
-program: no emulator. [Meridian](https://github.com/DuIslingr/Meridian) takes the place of the console. [What it adds](#what-it-adds) is below.
+program: no emulator. [What it adds](#what-it-adds) is below.
 
 > **Work in progress.** It runs on Linux only, and you build it yourself: see [Project status](#project-status).
 
@@ -50,18 +53,20 @@ Fixed on the way:
 | Linux (x86_64) | The only system it runs on. |
 | Windows, macOS | Not supported. |
 | Xenoblade Chronicles X, Switch 2 Edition 2.0.0 | The one version it is made for (title 0400453019AA8001, build id `cecd4049...`). `build.sh` checks it. The Switch 1 version does not work. |
-| Playing | Runs at a steady 60 fps, with a few short stutters. The pictures in saves were too dark; the fix is in, but not yet confirmed in play. |
+| Playing | Runs on Meridian at a steady 60 fps, with sound and music. The pictures in saves were too dark; the fix is in, but not yet confirmed in play. |
 | AMD graphics cards | Tested on a Radeon RX 7900 with Mesa's driver. |
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
 | Field of view, ultrawide, shadows, "Advanced" page, rates above 60 | New: built and checked, not yet tried in play. |
-| Ready-made downloads | None, and there will be none: a finished build contains the game's program in translated form. |
+| Downloads | None yet. A release will never hold a finished game, as that contains its program in translated form: it holds the port's own files, and builds the game on your computer from your copy. |
+| [RecompLauncher](#with-recomplauncher) | Prepared, and works from the first release on. Not tried inside the launcher yet. |
 
 ## What you need
 
 - **A PC with Linux (x86_64)** and a graphics card with Vulkan 1.3. 16 GB of memory; with less than 20 GB the build runs fewer jobs at a time.
 - **Free disk space:** 15 GB for the game, and about 3 GB for the build.
-- **To build:** clang and lld, CMake 3.25 or later, Ninja, Python 3, git, the .NET 11 SDK and `patch` (for the shaders), and the development files
-  of FFmpeg, Opus, libvpx, dav1d and libvorbis. `ccache` makes later builds faster.
+- **To build:** clang 17 or later and lld, CMake 3.25 or later, Ninja, Python 3, git, the .NET 11 SDK and `patch` (for the shaders; a release needs neither),
+  and the development files of FFmpeg, Opus, libvpx, dav1d, libvorbis, X11 or Wayland, and PipeWire, PulseAudio or ALSA. `build.sh` names what is missing
+  before it starts. `ccache` makes later builds faster.
 - **Your own copy of Xenoblade Chronicles X, Switch 2 Edition, updated to 2.0.0**, dumped from your own console with your own tools. Either a `.nup` file, or
   extracted, decrypted folders in `dump/`:
   - `exefs/` - the program (`main`, `sdk`, `rtld`, `subsdk0`);
@@ -71,16 +76,15 @@ Fixed on the way:
 
 ## Getting started
 
-1. Get this repository, and Meridian inside it at the version it was made with:
+1. Get this repository, with Meridian inside it at the version it was made with:
 
    ```bash
-   git clone https://github.com/DuIslingr/Whalefall.git && cd Whalefall
-   git clone https://github.com/DuIslingr/Meridian meridian && git -C meridian checkout $(cat MERIDIAN)
+   git clone --recurse-submodules https://github.com/DuIslingr/Whalefall.git && cd Whalefall
    ```
 2. Install the Python packages of the translator:
 
    ```bash
-   python3 -m venv .venv && .venv/bin/pip install -r meridian/recomp/requirements.txt zstandard
+   python3 -m venv .venv && .venv/bin/pip install -r meridian/recomp/requirements.txt
    ```
 3. Build it from your copy of the game. Leave the file name out if `dump/` is already filled:
 
@@ -95,8 +99,18 @@ Fixed on the way:
    ./play.sh
    ```
 
-> The port is built from **your** copy on **your** computer. Never share `dump/`, `build/` or `run/shader_cache/`, or a build that contains
-> them: that is the game's copyrighted content.
+### With RecompLauncher
+
+[RecompLauncher](https://recomplauncher.com) can install a release and do steps 1 to 4 for you: choose your `.nup` file or your folder, and it builds the game and
+shows how far it is. The tools of [What you need](#what-you-need) still have to be on your computer; the setup names the ones that are missing. Everything
+it makes is then in the folder `recompdata` of the game. Without the launcher, a release works the same way:
+
+```bash
+./whalefall --prepare --game="/path/to/your game.nup" && ./whalefall
+```
+
+> The port is built from **your** copy on **your** computer. Never share `dump/`, `build/`, `run/shader_cache/` or `recompdata/`, or a build that
+> contains them: that is the game's copyrighted content.
 
 ## Settings
 
@@ -156,12 +170,12 @@ for emulators do not work.
 | `run/shader_cache/` | the converted shaders |
 | `run/xcx_boot.log` | the log of the last run |
 
-git ignores all of them, so nothing of the game can be committed by accident.
+git ignores all of them, so nothing of the game can be committed by accident. Under RecompLauncher they are in `recompdata/`.
 
 ## Updating
 
 ```bash
-git pull && git -C meridian fetch && git -C meridian checkout $(cat MERIDIAN) && ./build.sh
+git pull && git submodule update --init && ./build.sh
 ```
 
 Only what changed is made anew. Your saves and settings stay.
@@ -182,7 +196,8 @@ MangoHud is switched off for the game because its Vulkan layer crashes it. `XCX_
 | `lift/config.py` | facts the translator needs about this version of the game |
 | `scripts/` | the steps of `build.sh`: `lift.sh` translates, `compile.sh` compiles, `link.sh` builds, `shaders.sh` converts the shaders |
 | `defaults/` | the settings a new install starts with |
-| `MERIDIAN` | the commit of Meridian this version is made with |
+| `meridian/` | [Meridian](https://github.com/DuIslingr/Meridian), at the commit this version is made with (a git submodule) |
+| `whalefall`, `recomplauncher.json` | the program and the description of a release; `meridian/tools/port/package.sh <version>` packs one |
 
 To work on Meridian at the same time, point `MERIDIAN_DIR` at your own checkout. What is useful to more than one game belongs there.
 
